@@ -1,1 +1,561 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>روزنگار من — برنامه‌ریز روزانه</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --border: #e5e7eb;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.2s, color 0.2s;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: 90px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .date-info {
+      text-align: center;
+      flex: 1;
+    }
+
+    .date-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .today-link {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--primary);
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .task-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .task-main input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      cursor: pointer;
+    }
+
+    .task-title {
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .task-title.done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-meta {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .priority-high {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .priority-medium {
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+
+    .priority-low {
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .small-btn {
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>روزنگار من</h1>
+      <button class="icon-btn" id="themeBtn" type="button">حالت تیره</button>
+    </header>
+
+    <div class="card">
+      <div class="date-bar">
+        <button class="icon-btn" id="prevDayBtn" type="button">روز قبل</button>
+        <div class="date-info">
+          <div class="date-title" id="dateTitle">امروز</div>
+          <button class="today-link" id="goTodayBtn" type="button" style="display:none;">بازگشت به امروز</button>
+        </div>
+        <button class="icon-btn" id="nextDayBtn" type="button">روز بعد</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="progress-header">
+        <span id="progressText">پیشرفت: ۰٪</span>
+        <span id="countText">۰ از ۰ کار</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <button class="btn btn-outline" id="postponeAllBtn" type="button" style="display:none;">
+        موکول کردن کارهای انجام‌نشده به روز بعد
+      </button>
+    </div>
+
+    <div class="card">
+      <form class="add-form" id="taskForm">
+        <input type="text" id="taskInput" placeholder="عنوان کار جدید را بنویسید..." required />
+        <div class="form-row">
+          <select id="categorySelect">
+            <option value="شخصی">شخصی</option>
+            <option value="کاری">کاری</option>
+            <option value="درسی">درسی</option>
+            <option value="خرید">خرید</option>
+          </select>
+          <select id="prioritySelect">
+            <option value="متوسط">اولویت: متوسط</option>
+            <option value="بالا">اولویت: بالا</option>
+            <option value="عادی">اولویت: عادی</option>
+          </select>
+          <button class="btn btn-primary" type="submit">افزودن کار</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="task-list" id="taskList"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "rooznegar_tasks_v1";
+    const THEME_KEY = "rooznegar_theme_v1";
+
+    let selectedDate = new Date();
+    let tasks = loadTasks();
+
+    const dateTitleEl = document.getElementById("dateTitle");
+    const goTodayBtn = document.getElementById("goTodayBtn");
+    const prevDayBtn = document.getElementById("prevDayBtn");
+    const nextDayBtn = document.getElementById("nextDayBtn");
+    const taskForm = document.getElementById("taskForm");
+    const taskInput = document.getElementById("taskInput");
+    const categorySelect = document.getElementById("categorySelect");
+    const prioritySelect = document.getElementById("prioritySelect");
+    const taskListEl = document.getElementById("taskList");
+    const progressTextEl = document.getElementById("progressText");
+    const countTextEl = document.getElementById("countText");
+    const progressFillEl = document.getElementById("progressFill");
+    const postponeAllBtn = document.getElementById("postponeAllBtn");
+    const themeBtn = document.getElementById("themeBtn");
+
+    function formatKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function shiftDate(date, days) {
+      const copy = new Date(date);
+      copy.setDate(copy.getDate() + days);
+      return copy;
+    }
+
+    function getDateLabel(date) {
+      const currentKey = formatKey(date);
+      const todayKey = formatKey(new Date());
+      const yesterdayKey = formatKey(shiftDate(new Date(), -1));
+      const tomorrowKey = formatKey(shiftDate(new Date(), 1));
+
+      if (currentKey === todayKey) return `امروز (${currentKey})`;
+      if (currentKey === yesterdayKey) return `دیروز (${currentKey})`;
+      if (currentKey === tomorrowKey) return `فردا (${currentKey})`;
+      return currentKey;
+    }
+
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark", isDark);
+      themeBtn.textContent = isDark ? "حالت روشن" : "حالت تیره";
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+    }
+
+    function getPriorityClass(priority) {
+      if (priority === "بالا") return "priority-high";
+      if (priority === "متوسط") return "priority-medium";
+      return "priority-low";
+    }
+
+    function render() {
+      const currentKey = formatKey(selectedDate);
+      const todayKey = formatKey(new Date());
+
+      dateTitleEl.textContent = getDateLabel(selectedDate);
+      goTodayBtn.style.display = currentKey === todayKey ? "none" : "inline-block";
+
+      const dayTasks = tasks.filter(t => t.dateKey === currentKey);
+      const completedCount = dayTasks.filter(t => t.completed).length;
+      const incompleteCount = dayTasks.length - completedCount;
+      const percent = dayTasks.length === 0 ? 0 : Math.round((completedCount / dayTasks.length) * 100);
+
+      progressTextEl.textContent = `پیشرفت: ${percent}٪`;
+      countTextEl.textContent = `${completedCount} از ${dayTasks.length} کار`;
+      progressFillEl.style.width = `${percent}%`;
+      postponeAllBtn.style.display = incompleteCount > 0 ? "block" : "none";
+      postponeAllBtn.textContent = `موکول کردن ${incompleteCount} کار انجام‌نشده به روز بعد`;
+
+      taskListEl.innerHTML = "";
+
+      if (dayTasks.length === 0) {
+        taskListEl.innerHTML = `<div class="empty">هیچ کاری برای این روز ثبت نشده است.</div>`;
+        return;
+      }
+
+      dayTasks.forEach(task => {
+        const item = document.createElement("div");
+        item.className = "task-item";
+
+        const main = document.createElement("div");
+        main.className = "task-main";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.addEventListener("change", () => {
+          task.completed = checkbox.checked;
+          saveTasks();
+          render();
+        });
+
+        const textWrap = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = `task-title ${task.completed ? "done" : ""}`;
+        title.textContent = task.title;
+
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+
+        const catBadge = document.createElement("span");
+        catBadge.className = "badge";
+        catBadge.textContent = task.category;
+
+        const prioBadge = document.createElement("span");
+        prioBadge.className = `badge ${getPriorityClass(task.priority)}`;
+        prioBadge.textContent = `اولویت ${task.priority}`;
+
+        meta.appendChild(catBadge);
+        meta.appendChild(prioBadge);
+        textWrap.appendChild(title);
+        textWrap.appendChild(meta);
+
+        main.appendChild(checkbox);
+        main.appendChild(textWrap);
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        if (!task.completed) {
+          const postponeBtn = document.createElement("button");
+          postponeBtn.type = "button";
+          postponeBtn.className = "small-btn";
+          postponeBtn.textContent = "فردا";
+          postponeBtn.title = "موکول کردن به روز بعد";
+          postponeBtn.addEventListener("click", () => {
+            task.dateKey = formatKey(shiftDate(selectedDate, 1));
+            saveTasks();
+            render();
+          });
+          actions.appendChild(postponeBtn);
+        }
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "small-btn";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", () => {
+          tasks = tasks.filter(t => t.id !== task.id);
+          saveTasks();
+          render();
+        });
+        actions.appendChild(delBtn);
+
+        item.appendChild(main);
+        item.appendChild(actions);
+        taskListEl.appendChild(item);
+      });
+    }
+
+    taskForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const title = taskInput.value.trim();
+      if (!title) return;
+
+      tasks.push({
+        id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
+        title,
+        category: categorySelect.value,
+        priority: prioritySelect.value,
+        completed: false,
+        dateKey: formatKey(selectedDate)
+      });
+
+      saveTasks();
+      taskInput.value = "";
+      render();
+    });
+
+    prevDayBtn.addEventListener("click", () => {
+      selectedDate = shiftDate(selectedDate, -1);
+      render();
+    });
+
+    nextDayBtn.addEventListener("click", () => {
+      selectedDate = shiftDate(selectedDate, 1);
+      render();
+    });
+
+    goTodayBtn.addEventListener("click", () => {
+      selectedDate = new Date();
+      render();
+    });
+
+    postponeAllBtn.addEventListener("click", () => {
+      const currentKey = formatKey(selectedDate);
+      const nextKey = formatKey(shiftDate(selectedDate, 1));
+      tasks.forEach(t => {
+        if (t.dateKey === currentKey && !t.completed) {
+          t.dateKey = nextKey;
+        }
+      });
+      saveTasks();
+      render();
+    });
+
+    themeBtn.addEventListener("click", () => {
+      const isDark = !document.body.classList.contains("dark");
+      applyTheme(isDark);
+    });
+
+    applyTheme(localStorage.getItem(THEME_KEY) === "dark");
+    render();
+  </script>
+</body>
+</html>
 
